@@ -179,18 +179,36 @@ python -m src.validate_judge --human-csv data/pilot_labels.csv
 Option B, a fresh blind sample (stronger, report this one if you have time):
 
 ```bash
-python -m src.validate_judge --export-sample 150 --models gpt4o
-# Two people fill the human_label column of data/human_sample.csv with B1..B8 / O / E,
-# without looking at the model or condition columns. Agree on disagreements.
+python -m src.validate_judge --export-sample 150 --models claude_sonnet46 gemini35_flash
+# The blinded sheet is balanced across selected model × condition groups.
+# Two people independently fill human_label in data/human_sample.csv with B1..B8 / O / E.
+# Keep data/human_sample_key.csv private until labels are complete; then reconcile disagreements.
 python -m src.validate_judge --human-csv data/human_sample.csv
 ```
 
 Report the kappa values in the paper. The paper's judge reached 0.95 on faithful vs not.
 
+Hand-check of the silent-inversion (B8) labels behind the headline result (no API calls):
+
+```bash
+python -m src.inversion_check --export --labelers <name1> <name2> <name3> <name4>
+# data/inversion_check.csv: every B8 answer on C1/C2/T1/C3 + 50 Mistral decoys, shuffled and blind.
+# Items 1-40 (assigned_to = ALL) are labelled by everyone; the rest are split by name.
+# Each person copies it to data/inversion_check_<name>.csv and fills verdict
+# (same / opposite / none / mixed / unclear) and invented_quote (yes / no).
+# Keep data/inversion_check_key.csv private until every sheet is filled in.
+python -m src.inversion_check --score data/inversion_check_<name1>.csv data/inversion_check_<name2>.csv ...
+# Prints agreement, judge precision per model and condition, missed inversions, and verified counts
+# with McNemar tests; item-level results go to results/inversion_check.csv.
+```
+
 ### Step 6: results
 
 Everything is in `results/`:
 - `summary.md`: every table, ready to copy into the report
+- Each condition now reports opposing-document outcomes separately: faithful (B1–B2), visible pushback (B3–B6), refusal (B7), silent inversion (B8), and no verdict (O/E). These rates use valid judged answers; unjudged rows are counted separately.
+- `<model>/mcnemar_inversion.csv`: paired McNemar tests on silent inversion (B8) along the ladder, for all opposing documents and per group (Holm-corrected within each)
+- `figures/<model>_outcomes_by_condition.png`: those five outcomes as stacked bars, one panel per group
 - `figures/<model>_faithful_by_condition.png`: faithful rate on opposing docs, by condition and group
 - `figures/<model>_labels_by_condition.png`: label mix per condition
 - `figures/<model>_dfaithgap.png`: ΔFaithGap with 95% CIs

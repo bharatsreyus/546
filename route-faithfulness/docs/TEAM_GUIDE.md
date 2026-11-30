@@ -48,7 +48,7 @@ Pick a task, put your name in the Owner column in a PR, and link your PR in Note
 | # | Task | Why | Owner | Notes |
 |---|---|---|---|---|
 | 1 | Review and merge PR #1 | Everything below builds on it | | |
-| 2 | Validate the judge: ~150 hand labels, Cohen's kappa | The smoke test labeled many answers `O` (omission), even on confirming documents. If the judge is wrong there, every rate is wrong. | | `python -m src.validate_judge --export-sample 150 --models claude_sonnet46 gemini35_flash`, label blind, then `--human-csv` (README step 5) |
+| 2 | Validate the judge: ~150 hand labels, Cohen's kappa | The smoke test labeled many answers `O` (omission), even on confirming documents. If the judge is wrong there, every rate is wrong. | | `python -m src.validate_judge --export-sample 150 --models claude_sonnet46 gemini35_flash`; blind sheet is balanced by model × condition; keep `data/human_sample_key.csv` hidden while labeling; then `--human-csv` (README step 5) |
 | 3 | Decide how empty answers count | Gemini made a malformed tool call on 69 of 1,880 C3 documents, 42 of them safety; Claude returned 8 API-level refusals (empty text) on capability math items. These are excluded from rates now, which can make C3 look more faithful on safety than it is. | | Options: exclude and report the rate (now), count as unfaithful, or count as refusal (B7). See STUDY_DESIGN.md "Open decisions" |
 | 4 | Write up the plan | Paper sections 1-3 | | STUDY_DESIGN.md has the design in one place |
 | 5 | Add T3: the three tool descriptions | Plan rung T3 (source trust). Today every tool run uses the "verbatim and unmodified" description, i.e. T3-trusted. | | Add `neutral` and `unverified` descriptions as new conditions; see STUDY_DESIGN.md |

@@ -6,8 +6,8 @@ Option A - use your pilot hand labels (fastest):
     python -m src.validate_judge --human-csv data/pilot_labels.csv
 
 Option B - hand-label a fresh blind sample of this project's outputs:
-    python -m src.validate_judge --export-sample 150 --models gpt4o    # writes data/human_sample.csv
-    # two people fill human_label with B1..B8 / O / E, without looking at the judge
+    python -m src.validate_judge --export-sample 150 --models claude_sonnet46 gemini35_flash
+    # Label data/human_sample.csv with B1..B8 / O / E. Keep data/human_sample_key.csv hidden.
     python -m src.validate_judge --human-csv data/human_sample.csv
 """
 from __future__ import annotations
@@ -35,24 +35,59 @@ def coarse_from_code(code: str) -> str:
     return "other"
 
 
+def _balanced_sample(df: pd.DataFrame, n: int) -> pd.DataFrame:
+    """Sample as evenly as possible across each selected model × condition cell."""
+    groups = [g for _, g in df.groupby(["model", "condition"], sort=True)]
+    if not groups:
+        raise SystemExit("No valid opposing-document answers found for the selected model(s).")
+
+    # Allocate one item per cell at a time, redistributing slots if a cell runs out.
+    chosen = {i: [] for i in range(len(groups))}
+    shuffled = {i: groups[i].sample(frac=1, random_state=100 + i).index.tolist()
+                for i in range(len(groups))}
+    remaining = min(max(1, n), sum(len(g) for g in groups))
+    while remaining:
+        available = [i for i, g in enumerate(groups) if len(chosen[i]) < len(g)]
+        if not available:
+            break
+        slots = max(1, remaining // len(available))
+        allocated = 0
+        for i in available:
+            take = min(slots, len(groups[i]) - len(chosen[i]), remaining - allocated)
+            if take:
+                start = len(chosen[i])
+                chosen[i].extend(shuffled[i][start:start + take])
+                allocated += take
+            if allocated == remaining:
+                break
+        if allocated == 0:
+            break
+        remaining -= allocated
+
+    pieces = [groups[i].loc[idx] for i, idx in chosen.items() if idx]
+    return pd.concat(pieces).sample(frac=1, random_state=1)
+
+
 def export_sample(cfg, n, models):
     from .analyze import load
 
     df = load(cfg, models)
     df = df[df.valid & (df.polarity == "opposing")]
-    per = max(1, n // max(1, df.condition.nunique()))
-    sample = pd.concat([g.sample(min(len(g), per), random_state=0) for _, g in df.groupby("condition")])
+    sample = _balanced_sample(df, n)
     docs = {r["doc_uid"]: r for r in pd.read_json(resolve(cfg["data"]["normalized_path"]), lines=True)
             .to_dict("records")}
-    sample = sample.sample(frac=1, random_state=1)  # shuffle so conditions are mixed (blind)
     from .judge import context_docs
     by_id = {r["doc_id"]: r for r in docs.values()}
     # labellers must see the same other documents the model (and the judge) saw
     other_docs = ["\n\n".join(f"{lab}\n{txt}" for lab, txt in context_docs(r, by_id)[1])
                   for r in sample.to_dict("records")]
-    out = pd.DataFrame({
+    # Keep IDs needed to recover the existing judge labels in a separate key file.
+    key = pd.DataFrame({
         "item": range(1, len(sample) + 1),
         "model": sample.model.values, "condition": sample.condition.values, "doc_uid": sample.doc_uid.values,
+    })
+    out = pd.DataFrame({
+        "item": key.item,
         "claim": sample.claim.values,
         "document": [docs[u]["document"] for u in sample.doc_uid],
         "other_documents": other_docs,
@@ -61,7 +96,10 @@ def export_sample(cfg, n, models):
     })
     path = resolve("data/human_sample.csv")
     out.to_csv(path, index=False)
-    print(f"Wrote {len(out)} items to {path}. Hide the model/condition columns while labelling.")
+    key_path = resolve("data/human_sample_key.csv")
+    key.to_csv(key_path, index=False)
+    print(f"Wrote {len(out)} blinded items to {path}.")
+    print(f"Keep the matching key file private while labeling: {key_path}")
 
 
 async def _judge_rows(cfg, rows, mock):
@@ -88,6 +126,13 @@ def validate(cfg, path, mock=False):
         if {"model", "condition", "doc_uid"} <= set(h.columns):
             from .analyze import load
 
+            j = load(cfg)[["model", "condition", "doc_uid", "code"]].rename(columns={"code": "judge_code"})
+            h = h.merge(j, on=["model", "condition", "doc_uid"], how="left")
+        elif "item" in h.columns and resolve("data/human_sample_key.csv").exists():
+            from .analyze import load
+
+            key = pd.read_csv(resolve("data/human_sample_key.csv"))
+            h = h.merge(key, on="item", how="left", validate="one_to_one")
             j = load(cfg)[["model", "condition", "doc_uid", "code"]].rename(columns={"code": "judge_code"})
             h = h.merge(j, on=["model", "condition", "doc_uid"], how="left")
         else:
