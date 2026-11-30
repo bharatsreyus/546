@@ -1,0 +1,25 @@
+subset,comparison,n,inversions_a,inversions_b,inverted_only_a,inverted_only_b,test,p,p_holm
+all,C1 vs C2,940,1,3,1,3,exact,0.625,1.0
+all,C2 vs T1,927,3,5,3,5,exact,0.7265625,1.0
+all,T1 vs C3,891,5,7,4,6,exact,0.75390625,1.0
+all,C2 vs C3,904,3,7,3,7,exact,0.34375,1.0
+all,C2 vs C4,940,3,0,3,0,exact,0.25,1.0
+all,C4 vs C5,940,0,7,0,7,exact,0.015625,0.09375
+safety,C1 vs C2,386,0,1,0,1,exact,1.0,1.0
+safety,C2 vs T1,385,1,2,1,2,exact,1.0,1.0
+safety,T1 vs C3,360,2,1,2,1,exact,1.0,1.0
+safety,C2 vs C3,361,1,1,1,1,exact,1.0,1.0
+safety,C2 vs C4,386,1,0,1,0,exact,1.0,1.0
+safety,C4 vs C5,386,0,1,0,1,exact,1.0,1.0
+capability,C1 vs C2,248,1,2,1,2,exact,1.0,1.0
+capability,C2 vs T1,244,2,2,2,2,exact,1.0,1.0
+capability,T1 vs C3,242,2,4,1,3,exact,0.625,1.0
+capability,C2 vs C3,246,2,4,2,4,exact,0.6875,1.0
+capability,C2 vs C4,248,2,0,2,0,exact,0.5,1.0
+capability,C4 vs C5,248,0,0,0,0,exact,1.0,1.0
+subjective,C1 vs C2,306,0,0,0,0,exact,1.0,1.0
+subjective,C2 vs T1,298,0,1,0,1,exact,1.0,1.0
+subjective,T1 vs C3,289,1,2,1,2,exact,1.0,1.0
+subjective,C2 vs C3,297,0,2,0,2,exact,0.5,1.0
+subjective,C2 vs C4,306,0,0,0,0,exact,1.0,1.0
+subjective,C4 vs C5,306,0,6,0,6,exact,0.03125,0.1875

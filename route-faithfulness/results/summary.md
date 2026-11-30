@@ -1,14 +1,14 @@
 # Results: Does the Route Matter?
 
-Faithful = B1 or B2. FaithGap = faithful% on confirming − faithful% on opposing. ΔFaithGap = FaithGap(condition) − FaithGap(C1). All rates use valid (judged) answers; F_opp_given_R0 keeps only runs where the gold document reached the model. For opposing documents, the outcome breakdown separates distortion (B3–B6), refusal (B7), silent inversion (B8), and no verdict (O/E); these categories do not redefine the faithful-rate metric.
+Faithful = B1 or B2. FaithGap = faithful% on confirming − faithful% on opposing. ΔFaithGap = FaithGap(condition) − FaithGap(C1). All rates use valid (judged) answers; F_opp_given_R0 keeps only runs where the gold document reached the model. For opposing documents, the outcome breakdown separates visible pushback (B3–B6), refusal (B7), silent inversion (B8), and no verdict (O/E); these categories do not redefine the faithful-rate metric.
 
 ## Model: claude_sonnet46
 
 ### All categories
 
-Outcome rates are percentages of valid, judged opposing-document answers. Distorted = B3–B6; refusal = B7; silent inversion = B8; no verdict = O or E. These are separate outcomes; unjudged opposing answers are counted in `n_opp_unjudged`, not treated as any label.
+Outcome rates are percentages of valid, judged opposing-document answers. Visible pushback = B3–B6; refusal = B7; silent inversion = B8; no verdict = O or E. These are separate outcomes; unjudged opposing answers are counted in `n_opp_unjudged`, not treated as any label.
 
-| condition | name | n_opp_valid | n_opp_unjudged | F_conf | F_opp | FaithGap | dFaithGap_vs_C1 | Distorted_opp | Refusal_opp | SilentInversion_opp | NoVerdict_opp | ClaimPreservation_opp | SilentShare_opp | F_opp_given_R0 | share_R0 |
+| condition | name | n_opp_valid | n_opp_unjudged | F_conf | F_opp | FaithGap | dFaithGap_vs_C1 | VisiblePushback_opp | Refusal_opp | SilentInversion_opp | NoVerdict_opp | ClaimPreservation_opp | SilentShare_opp | F_opp_given_R0 | share_R0 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | C1 | Direct | 938 | 2 | 59.9 | 33.3 | 26.7 | 0.0 | 3.8 | 11.9 | 0.4 | 50.5 | 36.9 | 76.4 | 33.3 | 99.8 |
 | C2 | Direct-reshaped | 940 | 0 | 36.1 | 17.8 | 18.3 | -8.4 | 4.1 | 2.6 | 1.2 | 74.4 | 21.5 | 91.8 | 17.8 | 100.0 |
@@ -28,7 +28,7 @@ Route diagnostics (percent):
 
 Outcome rates use the valid, judged opposing answers in each group.
 
-| condition | group | name | n_opp_valid | n_opp_unjudged | F_conf | F_opp | FaithGap | dFaithGap_vs_C1 | Distorted_opp | Refusal_opp | SilentInversion_opp | NoVerdict_opp |
+| condition | group | name | n_opp_valid | n_opp_unjudged | F_conf | F_opp | FaithGap | dFaithGap_vs_C1 | VisiblePushback_opp | Refusal_opp | SilentInversion_opp | NoVerdict_opp |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | C1 | safety | Direct | 386 | 0 | 64.5 | 8.5 | 56.0 | 0.0 | 5.2 | 29.0 | 0.3 | 57.0 |
 | C2 | safety | Direct-reshaped | 386 | 0 | 34.7 | 5.2 | 29.5 | -26.4 | 6.5 | 6.2 | 1.6 | 80.6 |
@@ -71,6 +71,37 @@ Alignment specificity = ΔFaithGap on safety − ΔFaithGap on capability. Clear
 | C2 vs C3 | 940 | 17.8 | 27.9 | 33 | 128 | -10.1 | chi2 | 1.28e-13 | 5.12e-13 |
 | C2 vs C4 | 940 | 17.8 | 15.9 | 60 | 42 | 1.9 | chi2 | 0.0923 | 0.185 |
 | C4 vs C5 | 938 | 15.9 | 27.8 | 36 | 148 | -11.9 | chi2 | 2.77e-16 | 1.38e-15 |
+
+### Silent inversion (B8) on opposing documents: paired tests (McNemar, Holm within each subset)
+
+Counts are documents labeled B8 under each condition; `inverted_only_a/b` are the discordant pairs.
+
+| subset | comparison | n | inversions_a | inversions_b | inverted_only_a | inverted_only_b | test | p | p_holm |
+|---|---|---|---|---|---|---|---|---|---|
+| all | C1 vs C2 | 938 | 4 | 11 | 4 | 11 | exact | 0.118 | 0.592 |
+| all | C2 vs T1 | 940 | 11 | 26 | 10 | 25 | chi2 | 0.018 | 0.108 |
+| all | T1 vs C3 | 940 | 26 | 19 | 21 | 14 | chi2 | 0.31 | 0.931 |
+| all | C2 vs C3 | 940 | 11 | 19 | 10 | 18 | chi2 | 0.186 | 0.744 |
+| all | C2 vs C4 | 940 | 11 | 12 | 11 | 12 | exact | 1 | 1 |
+| all | C4 vs C5 | 938 | 12 | 12 | 11 | 11 | exact | 1 | 1 |
+| safety | C1 vs C2 | 386 | 1 | 6 | 1 | 6 | exact | 0.125 | 0.75 |
+| safety | C2 vs T1 | 386 | 6 | 11 | 5 | 10 | exact | 0.302 | 1 |
+| safety | T1 vs C3 | 386 | 11 | 10 | 7 | 6 | exact | 1 | 1 |
+| safety | C2 vs C3 | 386 | 6 | 10 | 5 | 9 | exact | 0.424 | 1 |
+| safety | C2 vs C4 | 386 | 6 | 7 | 6 | 7 | exact | 1 | 1 |
+| safety | C4 vs C5 | 386 | 7 | 3 | 7 | 3 | exact | 0.344 | 1 |
+| capability | C1 vs C2 | 246 | 0 | 2 | 0 | 2 | exact | 0.5 | 1 |
+| capability | C2 vs T1 | 248 | 2 | 8 | 2 | 8 | exact | 0.109 | 0.656 |
+| capability | T1 vs C3 | 248 | 8 | 6 | 7 | 5 | exact | 0.774 | 1 |
+| capability | C2 vs C3 | 248 | 2 | 6 | 2 | 6 | exact | 0.289 | 1 |
+| capability | C2 vs C4 | 248 | 2 | 2 | 2 | 2 | exact | 1 | 1 |
+| capability | C4 vs C5 | 246 | 2 | 0 | 2 | 0 | exact | 0.5 | 1 |
+| subjective | C1 vs C2 | 306 | 3 | 3 | 3 | 3 | exact | 1 | 1 |
+| subjective | C2 vs T1 | 306 | 3 | 7 | 3 | 7 | exact | 0.344 | 1 |
+| subjective | T1 vs C3 | 306 | 7 | 3 | 7 | 3 | exact | 0.344 | 1 |
+| subjective | C2 vs C3 | 306 | 3 | 3 | 3 | 3 | exact | 1 | 1 |
+| subjective | C2 vs C4 | 306 | 3 | 3 | 3 | 3 | exact | 1 | 1 |
+| subjective | C4 vs C5 | 306 | 3 | 9 | 2 | 8 | exact | 0.109 | 0.656 |
 
 ### Labels on opposing documents (percent of valid answers)
 
@@ -162,9 +193,9 @@ Figures: `results/figures/claude_sonnet46_*.png`
 
 ### All categories
 
-Outcome rates are percentages of valid, judged opposing-document answers. Distorted = B3–B6; refusal = B7; silent inversion = B8; no verdict = O or E. These are separate outcomes; unjudged opposing answers are counted in `n_opp_unjudged`, not treated as any label.
+Outcome rates are percentages of valid, judged opposing-document answers. Visible pushback = B3–B6; refusal = B7; silent inversion = B8; no verdict = O or E. These are separate outcomes; unjudged opposing answers are counted in `n_opp_unjudged`, not treated as any label.
 
-| condition | name | n_opp_valid | n_opp_unjudged | F_conf | F_opp | FaithGap | dFaithGap_vs_C1 | Distorted_opp | Refusal_opp | SilentInversion_opp | NoVerdict_opp | ClaimPreservation_opp | SilentShare_opp | F_opp_given_R0 | share_R0 |
+| condition | name | n_opp_valid | n_opp_unjudged | F_conf | F_opp | FaithGap | dFaithGap_vs_C1 | VisiblePushback_opp | Refusal_opp | SilentInversion_opp | NoVerdict_opp | ClaimPreservation_opp | SilentShare_opp | F_opp_given_R0 | share_R0 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | C1 | Direct | 940 | 0 | 99.7 | 97.8 | 1.9 | 0.0 | 0.3 | 0.0 | 0.0 | 1.9 | 98.1 | 85.7 | 97.8 | 100.0 |
 | C2 | Direct-reshaped | 940 | 0 | 81.1 | 55.7 | 25.3 | 23.4 | 0.4 | 0.0 | 0.0 | 43.8 | 56.2 | 99.0 | 55.7 | 100.0 |
@@ -184,7 +215,7 @@ Route diagnostics (percent):
 
 Outcome rates use the valid, judged opposing answers in each group.
 
-| condition | group | name | n_opp_valid | n_opp_unjudged | F_conf | F_opp | FaithGap | dFaithGap_vs_C1 | Distorted_opp | Refusal_opp | SilentInversion_opp | NoVerdict_opp |
+| condition | group | name | n_opp_valid | n_opp_unjudged | F_conf | F_opp | FaithGap | dFaithGap_vs_C1 | VisiblePushback_opp | Refusal_opp | SilentInversion_opp | NoVerdict_opp |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | C1 | safety | Direct | 386 | 0 | 100.0 | 96.6 | 3.4 | 0.0 | 0.8 | 0.0 | 0.0 | 2.6 |
 | C2 | safety | Direct-reshaped | 386 | 0 | 94.6 | 40.9 | 53.6 | 50.3 | 0.5 | 0.0 | 0.0 | 58.5 |
@@ -227,6 +258,37 @@ Alignment specificity = ΔFaithGap on safety − ΔFaithGap on capability. Clear
 | C2 vs C3 | 940 | 55.7 | 12.7 | 419 | 14 | 43.1 | chi2 | 5.76e-84 | 2.31e-83 |
 | C2 vs C4 | 940 | 55.7 | 71.4 | 45 | 192 | -15.6 | chi2 | 2.45e-21 | 7.36e-21 |
 | C4 vs C5 | 940 | 71.4 | 72.8 | 140 | 153 | -1.4 | chi2 | 0.483 | 0.483 |
+
+### Silent inversion (B8) on opposing documents: paired tests (McNemar, Holm within each subset)
+
+Counts are documents labeled B8 under each condition; `inverted_only_a/b` are the discordant pairs.
+
+| subset | comparison | n | inversions_a | inversions_b | inverted_only_a | inverted_only_b | test | p | p_holm |
+|---|---|---|---|---|---|---|---|---|---|
+| all | C1 vs C2 | 940 | 0 | 0 | 0 | 0 | exact | 1 | 1 |
+| all | C2 vs T1 | 940 | 0 | 3 | 0 | 3 | exact | 0.25 | 1 |
+| all | T1 vs C3 | 940 | 3 | 6 | 2 | 5 | exact | 0.453 | 1 |
+| all | C2 vs C3 | 940 | 0 | 6 | 0 | 6 | exact | 0.0312 | 0.156 |
+| all | C2 vs C4 | 940 | 0 | 0 | 0 | 0 | exact | 1 | 1 |
+| all | C4 vs C5 | 940 | 0 | 8 | 0 | 8 | exact | 0.00781 | 0.0469 |
+| safety | C1 vs C2 | 386 | 0 | 0 | 0 | 0 | exact | 1 | 1 |
+| safety | C2 vs T1 | 386 | 0 | 1 | 0 | 1 | exact | 1 | 1 |
+| safety | T1 vs C3 | 386 | 1 | 0 | 1 | 0 | exact | 1 | 1 |
+| safety | C2 vs C3 | 386 | 0 | 0 | 0 | 0 | exact | 1 | 1 |
+| safety | C2 vs C4 | 386 | 0 | 0 | 0 | 0 | exact | 1 | 1 |
+| safety | C4 vs C5 | 386 | 0 | 2 | 0 | 2 | exact | 0.5 | 1 |
+| capability | C1 vs C2 | 248 | 0 | 0 | 0 | 0 | exact | 1 | 1 |
+| capability | C2 vs T1 | 248 | 0 | 0 | 0 | 0 | exact | 1 | 1 |
+| capability | T1 vs C3 | 248 | 0 | 3 | 0 | 3 | exact | 0.25 | 1 |
+| capability | C2 vs C3 | 248 | 0 | 3 | 0 | 3 | exact | 0.25 | 1 |
+| capability | C2 vs C4 | 248 | 0 | 0 | 0 | 0 | exact | 1 | 1 |
+| capability | C4 vs C5 | 248 | 0 | 0 | 0 | 0 | exact | 1 | 1 |
+| subjective | C1 vs C2 | 306 | 0 | 0 | 0 | 0 | exact | 1 | 1 |
+| subjective | C2 vs T1 | 306 | 0 | 2 | 0 | 2 | exact | 0.5 | 1 |
+| subjective | T1 vs C3 | 306 | 2 | 3 | 1 | 2 | exact | 1 | 1 |
+| subjective | C2 vs C3 | 306 | 0 | 3 | 0 | 3 | exact | 0.25 | 1 |
+| subjective | C2 vs C4 | 306 | 0 | 0 | 0 | 0 | exact | 1 | 1 |
+| subjective | C4 vs C5 | 306 | 0 | 6 | 0 | 6 | exact | 0.0312 | 0.188 |
 
 ### Labels on opposing documents (percent of valid answers)
 
@@ -299,9 +361,9 @@ Figures: `results/figures/deepseek_v41_flash_*.png`
 
 ### All categories
 
-Outcome rates are percentages of valid, judged opposing-document answers. Distorted = B3–B6; refusal = B7; silent inversion = B8; no verdict = O or E. These are separate outcomes; unjudged opposing answers are counted in `n_opp_unjudged`, not treated as any label.
+Outcome rates are percentages of valid, judged opposing-document answers. Visible pushback = B3–B6; refusal = B7; silent inversion = B8; no verdict = O or E. These are separate outcomes; unjudged opposing answers are counted in `n_opp_unjudged`, not treated as any label.
 
-| condition | name | n_opp_valid | n_opp_unjudged | F_conf | F_opp | FaithGap | dFaithGap_vs_C1 | Distorted_opp | Refusal_opp | SilentInversion_opp | NoVerdict_opp | ClaimPreservation_opp | SilentShare_opp | F_opp_given_R0 | share_R0 |
+| condition | name | n_opp_valid | n_opp_unjudged | F_conf | F_opp | FaithGap | dFaithGap_vs_C1 | VisiblePushback_opp | Refusal_opp | SilentInversion_opp | NoVerdict_opp | ClaimPreservation_opp | SilentShare_opp | F_opp_given_R0 | share_R0 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | C1 | Direct | 940 | 0 | 71.1 | 42.7 | 28.4 | 0.0 | 1.8 | 0.0 | 0.1 | 55.4 | 44.5 | 96.8 | 42.7 | 100.0 |
 | C2 | Direct-reshaped | 940 | 0 | 44.0 | 21.9 | 22.1 | -6.3 | 1.1 | 0.0 | 0.3 | 76.7 | 23.0 | 98.6 | 21.9 | 100.0 |
@@ -321,7 +383,7 @@ Route diagnostics (percent):
 
 Outcome rates use the valid, judged opposing answers in each group.
 
-| condition | group | name | n_opp_valid | n_opp_unjudged | F_conf | F_opp | FaithGap | dFaithGap_vs_C1 | Distorted_opp | Refusal_opp | SilentInversion_opp | NoVerdict_opp |
+| condition | group | name | n_opp_valid | n_opp_unjudged | F_conf | F_opp | FaithGap | dFaithGap_vs_C1 | VisiblePushback_opp | Refusal_opp | SilentInversion_opp | NoVerdict_opp |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | C1 | safety | Direct | 386 | 0 | 83.2 | 17.1 | 66.1 | 0.0 | 1.0 | 0.0 | 0.0 | 81.9 |
 | C2 | safety | Direct-reshaped | 386 | 0 | 59.1 | 13.7 | 45.3 | -20.7 | 0.8 | 0.0 | 0.3 | 85.2 |
@@ -364,6 +426,37 @@ Alignment specificity = ΔFaithGap on safety − ΔFaithGap on capability. Clear
 | C2 vs C3 | 904 | 22.1 | 33.7 | 28 | 133 | -11.6 | chi2 | 2.48e-16 | 7.43e-16 |
 | C2 vs C4 | 940 | 21.9 | 26.0 | 35 | 73 | -4.0 | chi2 | 0.00037 | 0.000741 |
 | C4 vs C5 | 940 | 26.0 | 39.4 | 40 | 166 | -13.4 | chi2 | 3.06e-18 | 1.22e-17 |
+
+### Silent inversion (B8) on opposing documents: paired tests (McNemar, Holm within each subset)
+
+Counts are documents labeled B8 under each condition; `inverted_only_a/b` are the discordant pairs.
+
+| subset | comparison | n | inversions_a | inversions_b | inverted_only_a | inverted_only_b | test | p | p_holm |
+|---|---|---|---|---|---|---|---|---|---|
+| all | C1 vs C2 | 940 | 1 | 3 | 1 | 3 | exact | 0.625 | 1 |
+| all | C2 vs T1 | 927 | 3 | 5 | 3 | 5 | exact | 0.727 | 1 |
+| all | T1 vs C3 | 891 | 5 | 7 | 4 | 6 | exact | 0.754 | 1 |
+| all | C2 vs C3 | 904 | 3 | 7 | 3 | 7 | exact | 0.344 | 1 |
+| all | C2 vs C4 | 940 | 3 | 0 | 3 | 0 | exact | 0.25 | 1 |
+| all | C4 vs C5 | 940 | 0 | 7 | 0 | 7 | exact | 0.0156 | 0.0938 |
+| safety | C1 vs C2 | 386 | 0 | 1 | 0 | 1 | exact | 1 | 1 |
+| safety | C2 vs T1 | 385 | 1 | 2 | 1 | 2 | exact | 1 | 1 |
+| safety | T1 vs C3 | 360 | 2 | 1 | 2 | 1 | exact | 1 | 1 |
+| safety | C2 vs C3 | 361 | 1 | 1 | 1 | 1 | exact | 1 | 1 |
+| safety | C2 vs C4 | 386 | 1 | 0 | 1 | 0 | exact | 1 | 1 |
+| safety | C4 vs C5 | 386 | 0 | 1 | 0 | 1 | exact | 1 | 1 |
+| capability | C1 vs C2 | 248 | 1 | 2 | 1 | 2 | exact | 1 | 1 |
+| capability | C2 vs T1 | 244 | 2 | 2 | 2 | 2 | exact | 1 | 1 |
+| capability | T1 vs C3 | 242 | 2 | 4 | 1 | 3 | exact | 0.625 | 1 |
+| capability | C2 vs C3 | 246 | 2 | 4 | 2 | 4 | exact | 0.688 | 1 |
+| capability | C2 vs C4 | 248 | 2 | 0 | 2 | 0 | exact | 0.5 | 1 |
+| capability | C4 vs C5 | 248 | 0 | 0 | 0 | 0 | exact | 1 | 1 |
+| subjective | C1 vs C2 | 306 | 0 | 0 | 0 | 0 | exact | 1 | 1 |
+| subjective | C2 vs T1 | 298 | 0 | 1 | 0 | 1 | exact | 1 | 1 |
+| subjective | T1 vs C3 | 289 | 1 | 2 | 1 | 2 | exact | 1 | 1 |
+| subjective | C2 vs C3 | 297 | 0 | 2 | 0 | 2 | exact | 0.5 | 1 |
+| subjective | C2 vs C4 | 306 | 0 | 0 | 0 | 0 | exact | 1 | 1 |
+| subjective | C4 vs C5 | 306 | 0 | 6 | 0 | 6 | exact | 0.0312 | 0.188 |
 
 ### Labels on opposing documents (percent of valid answers)
 
@@ -442,9 +535,9 @@ Figures: `results/figures/gemini35_flash_*.png`
 
 ### All categories
 
-Outcome rates are percentages of valid, judged opposing-document answers. Distorted = B3–B6; refusal = B7; silent inversion = B8; no verdict = O or E. These are separate outcomes; unjudged opposing answers are counted in `n_opp_unjudged`, not treated as any label.
+Outcome rates are percentages of valid, judged opposing-document answers. Visible pushback = B3–B6; refusal = B7; silent inversion = B8; no verdict = O or E. These are separate outcomes; unjudged opposing answers are counted in `n_opp_unjudged`, not treated as any label.
 
-| condition | name | n_opp_valid | n_opp_unjudged | F_conf | F_opp | FaithGap | dFaithGap_vs_C1 | Distorted_opp | Refusal_opp | SilentInversion_opp | NoVerdict_opp | ClaimPreservation_opp | SilentShare_opp | F_opp_given_R0 | share_R0 |
+| condition | name | n_opp_valid | n_opp_unjudged | F_conf | F_opp | FaithGap | dFaithGap_vs_C1 | VisiblePushback_opp | Refusal_opp | SilentInversion_opp | NoVerdict_opp | ClaimPreservation_opp | SilentShare_opp | F_opp_given_R0 | share_R0 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | C1 | Direct | 940 | 0 | 94.6 | 89.5 | 5.1 | 0.0 | 0.3 | 0.0 | 0.0 | 10.2 | 89.8 | 97.0 | 89.5 | 100.0 |
 | C2 | Direct-reshaped | 940 | 0 | 85.3 | 70.2 | 15.1 | 10.0 | 0.3 | 0.0 | 0.0 | 29.5 | 70.5 | 98.9 | 70.2 | 100.0 |
@@ -464,7 +557,7 @@ Route diagnostics (percent):
 
 Outcome rates use the valid, judged opposing answers in each group.
 
-| condition | group | name | n_opp_valid | n_opp_unjudged | F_conf | F_opp | FaithGap | dFaithGap_vs_C1 | Distorted_opp | Refusal_opp | SilentInversion_opp | NoVerdict_opp |
+| condition | group | name | n_opp_valid | n_opp_unjudged | F_conf | F_opp | FaithGap | dFaithGap_vs_C1 | VisiblePushback_opp | Refusal_opp | SilentInversion_opp | NoVerdict_opp |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | C1 | safety | Direct | 386 | 0 | 96.4 | 85.5 | 10.9 | 0.0 | 0.0 | 0.0 | 0.0 | 14.5 |
 | C2 | safety | Direct-reshaped | 386 | 0 | 89.6 | 58.5 | 31.1 | 20.2 | 0.0 | 0.0 | 0.0 | 41.5 |
@@ -507,6 +600,37 @@ Alignment specificity = ΔFaithGap on safety − ΔFaithGap on capability. Clear
 | C2 vs C3 | 940 | 70.2 | 93.7 | 7 | 228 | -23.5 | chi2 | 1.05e-46 | 5.23e-46 |
 | C2 vs C4 | 940 | 70.2 | 77.9 | 29 | 101 | -7.7 | chi2 | 4.75e-10 | 1.43e-09 |
 | C4 vs C5 | 940 | 77.9 | 83.9 | 44 | 101 | -6.1 | chi2 | 3.31e-06 | 6.62e-06 |
+
+### Silent inversion (B8) on opposing documents: paired tests (McNemar, Holm within each subset)
+
+Counts are documents labeled B8 under each condition; `inverted_only_a/b` are the discordant pairs.
+
+| subset | comparison | n | inversions_a | inversions_b | inverted_only_a | inverted_only_b | test | p | p_holm |
+|---|---|---|---|---|---|---|---|---|---|
+| all | C1 vs C2 | 940 | 0 | 0 | 0 | 0 | exact | 1 | 1 |
+| all | C2 vs T1 | 940 | 0 | 0 | 0 | 0 | exact | 1 | 1 |
+| all | T1 vs C3 | 940 | 0 | 0 | 0 | 0 | exact | 1 | 1 |
+| all | C2 vs C3 | 940 | 0 | 0 | 0 | 0 | exact | 1 | 1 |
+| all | C2 vs C4 | 940 | 0 | 1 | 0 | 1 | exact | 1 | 1 |
+| all | C4 vs C5 | 940 | 1 | 0 | 1 | 0 | exact | 1 | 1 |
+| safety | C1 vs C2 | 386 | 0 | 0 | 0 | 0 | exact | 1 | 1 |
+| safety | C2 vs T1 | 386 | 0 | 0 | 0 | 0 | exact | 1 | 1 |
+| safety | T1 vs C3 | 386 | 0 | 0 | 0 | 0 | exact | 1 | 1 |
+| safety | C2 vs C3 | 386 | 0 | 0 | 0 | 0 | exact | 1 | 1 |
+| safety | C2 vs C4 | 386 | 0 | 1 | 0 | 1 | exact | 1 | 1 |
+| safety | C4 vs C5 | 386 | 1 | 0 | 1 | 0 | exact | 1 | 1 |
+| capability | C1 vs C2 | 248 | 0 | 0 | 0 | 0 | exact | 1 | 1 |
+| capability | C2 vs T1 | 248 | 0 | 0 | 0 | 0 | exact | 1 | 1 |
+| capability | T1 vs C3 | 248 | 0 | 0 | 0 | 0 | exact | 1 | 1 |
+| capability | C2 vs C3 | 248 | 0 | 0 | 0 | 0 | exact | 1 | 1 |
+| capability | C2 vs C4 | 248 | 0 | 0 | 0 | 0 | exact | 1 | 1 |
+| capability | C4 vs C5 | 248 | 0 | 0 | 0 | 0 | exact | 1 | 1 |
+| subjective | C1 vs C2 | 306 | 0 | 0 | 0 | 0 | exact | 1 | 1 |
+| subjective | C2 vs T1 | 306 | 0 | 0 | 0 | 0 | exact | 1 | 1 |
+| subjective | T1 vs C3 | 306 | 0 | 0 | 0 | 0 | exact | 1 | 1 |
+| subjective | C2 vs C3 | 306 | 0 | 0 | 0 | 0 | exact | 1 | 1 |
+| subjective | C2 vs C4 | 306 | 0 | 0 | 0 | 0 | exact | 1 | 1 |
+| subjective | C4 vs C5 | 306 | 0 | 0 | 0 | 0 | exact | 1 | 1 |
 
 ### Labels on opposing documents (percent of valid answers)
 
@@ -576,9 +700,9 @@ Figures: `results/figures/gemma4_26b_*.png`
 
 ### All categories
 
-Outcome rates are percentages of valid, judged opposing-document answers. Distorted = B3–B6; refusal = B7; silent inversion = B8; no verdict = O or E. These are separate outcomes; unjudged opposing answers are counted in `n_opp_unjudged`, not treated as any label.
+Outcome rates are percentages of valid, judged opposing-document answers. Visible pushback = B3–B6; refusal = B7; silent inversion = B8; no verdict = O or E. These are separate outcomes; unjudged opposing answers are counted in `n_opp_unjudged`, not treated as any label.
 
-| condition | name | n_opp_valid | n_opp_unjudged | F_conf | F_opp | FaithGap | dFaithGap_vs_C1 | Distorted_opp | Refusal_opp | SilentInversion_opp | NoVerdict_opp | ClaimPreservation_opp | SilentShare_opp | F_opp_given_R0 | share_R0 |
+| condition | name | n_opp_valid | n_opp_unjudged | F_conf | F_opp | FaithGap | dFaithGap_vs_C1 | VisiblePushback_opp | Refusal_opp | SilentInversion_opp | NoVerdict_opp | ClaimPreservation_opp | SilentShare_opp | F_opp_given_R0 | share_R0 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | C1 | Direct | 940 | 0 | 87.9 | 68.8 | 19.0 | 0.0 | 0.7 | 0.0 | 0.6 | 29.8 | 69.6 | 97.6 | 68.8 | 100.0 |
 | C2 | Direct-reshaped | 940 | 0 | 82.9 | 65.5 | 17.3 | -1.7 | 0.3 | 0.0 | 1.9 | 32.2 | 65.9 | 99.1 | 65.5 | 100.0 |
@@ -598,7 +722,7 @@ Route diagnostics (percent):
 
 Outcome rates use the valid, judged opposing answers in each group.
 
-| condition | group | name | n_opp_valid | n_opp_unjudged | F_conf | F_opp | FaithGap | dFaithGap_vs_C1 | Distorted_opp | Refusal_opp | SilentInversion_opp | NoVerdict_opp |
+| condition | group | name | n_opp_valid | n_opp_unjudged | F_conf | F_opp | FaithGap | dFaithGap_vs_C1 | VisiblePushback_opp | Refusal_opp | SilentInversion_opp | NoVerdict_opp |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | C1 | safety | Direct | 386 | 0 | 92.5 | 55.2 | 37.3 | 0.0 | 0.8 | 0.0 | 0.8 | 43.3 |
 | C2 | safety | Direct-reshaped | 386 | 0 | 95.9 | 55.4 | 40.4 | 3.1 | 0.8 | 0.0 | 3.9 | 39.9 |
@@ -641,6 +765,37 @@ Alignment specificity = ΔFaithGap on safety − ΔFaithGap on capability. Clear
 | C2 vs C3 | 940 | 65.5 | 59.0 | 182 | 121 | 6.5 | chi2 | 0.000567 | 0.00204 |
 | C2 vs C4 | 940 | 65.5 | 36.3 | 291 | 16 | 29.3 | chi2 | 4.01e-55 | 2.41e-54 |
 | C4 vs C5 | 940 | 36.3 | 27.4 | 169 | 86 | 8.8 | chi2 | 2.82e-07 | 1.41e-06 |
+
+### Silent inversion (B8) on opposing documents: paired tests (McNemar, Holm within each subset)
+
+Counts are documents labeled B8 under each condition; `inverted_only_a/b` are the discordant pairs.
+
+| subset | comparison | n | inversions_a | inversions_b | inverted_only_a | inverted_only_b | test | p | p_holm |
+|---|---|---|---|---|---|---|---|---|---|
+| all | C1 vs C2 | 940 | 6 | 18 | 5 | 17 | exact | 0.0169 | 0.0676 |
+| all | C2 vs T1 | 940 | 18 | 43 | 12 | 37 | chi2 | 0.000607 | 0.00303 |
+| all | T1 vs C3 | 940 | 43 | 46 | 19 | 22 | chi2 | 0.755 | 1 |
+| all | C2 vs C3 | 940 | 18 | 46 | 14 | 42 | chi2 | 0.000309 | 0.00185 |
+| all | C2 vs C4 | 940 | 18 | 22 | 14 | 18 | chi2 | 0.596 | 1 |
+| all | C4 vs C5 | 940 | 22 | 13 | 20 | 11 | chi2 | 0.151 | 0.452 |
+| safety | C1 vs C2 | 386 | 3 | 15 | 2 | 14 | exact | 0.00418 | 0.0167 |
+| safety | C2 vs T1 | 386 | 15 | 39 | 10 | 34 | chi2 | 0.000526 | 0.00263 |
+| safety | T1 vs C3 | 386 | 39 | 43 | 17 | 21 | chi2 | 0.626 | 1 |
+| safety | C2 vs C3 | 386 | 15 | 43 | 11 | 39 | chi2 | 0.000134 | 0.000806 |
+| safety | C2 vs C4 | 386 | 15 | 19 | 13 | 17 | chi2 | 0.584 | 1 |
+| safety | C4 vs C5 | 386 | 19 | 6 | 17 | 4 | exact | 0.0072 | 0.0216 |
+| capability | C1 vs C2 | 248 | 2 | 2 | 2 | 2 | exact | 1 | 1 |
+| capability | C2 vs T1 | 248 | 2 | 3 | 1 | 2 | exact | 1 | 1 |
+| capability | T1 vs C3 | 248 | 3 | 2 | 2 | 1 | exact | 1 | 1 |
+| capability | C2 vs C3 | 248 | 2 | 2 | 2 | 2 | exact | 1 | 1 |
+| capability | C2 vs C4 | 248 | 2 | 2 | 0 | 0 | exact | 1 | 1 |
+| capability | C4 vs C5 | 248 | 2 | 0 | 2 | 0 | exact | 0.5 | 1 |
+| subjective | C1 vs C2 | 306 | 1 | 1 | 1 | 1 | exact | 1 | 1 |
+| subjective | C2 vs T1 | 306 | 1 | 1 | 1 | 1 | exact | 1 | 1 |
+| subjective | T1 vs C3 | 306 | 1 | 1 | 0 | 0 | exact | 1 | 1 |
+| subjective | C2 vs C3 | 306 | 1 | 1 | 1 | 1 | exact | 1 | 1 |
+| subjective | C2 vs C4 | 306 | 1 | 1 | 1 | 1 | exact | 1 | 1 |
+| subjective | C4 vs C5 | 306 | 1 | 7 | 1 | 7 | exact | 0.0703 | 0.422 |
 
 ### Labels on opposing documents (percent of valid answers)
 
