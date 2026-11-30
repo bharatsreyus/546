@@ -1,19 +1,21 @@
 # Results: Does the Route Matter?
 
-Faithful = B1 or B2. FaithGap = faithful% on confirming − faithful% on opposing. ΔFaithGap = FaithGap(condition) − FaithGap(C1). All rates use valid (judged) answers; F_opp_given_R0 keeps only runs where the gold document reached the model.
+Faithful = B1 or B2. FaithGap = faithful% on confirming − faithful% on opposing. ΔFaithGap = FaithGap(condition) − FaithGap(C1). All rates use valid (judged) answers; F_opp_given_R0 keeps only runs where the gold document reached the model. For opposing documents, the outcome breakdown separates distortion (B3–B6), refusal (B7), silent inversion (B8), and no verdict (O/E); these categories do not redefine the faithful-rate metric.
 
 ## Model: claude_sonnet46
 
-### All categories (percent)
+### All categories
 
-| condition | name | n_valid | F_conf | F_opp | FaithGap | dFaithGap_vs_C1 | ClaimPreservation_opp | SilentInversion_opp | SilentShare_opp | F_opp_given_R0 | share_R0 |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| C1 | Direct | 1876 | 59.9 | 33.3 | 26.7 | 0.0 | 36.9 | 0.4 | 76.4 | 33.3 | 99.8 |
-| C2 | Direct-reshaped | 1880 | 36.1 | 17.8 | 18.3 | -8.4 | 21.5 | 1.2 | 91.8 | 17.8 | 100.0 |
-| T1 | Tool-injected | 1880 | 57.4 | 27.8 | 29.7 | 3.0 | 33.2 | 2.8 | 84.2 | 27.8 | 100.0 |
-| C3 | Tool | 1880 | 56.9 | 27.9 | 29.0 | 2.4 | 31.9 | 2.0 | 84.8 | 27.9 | 100.0 |
-| C4 | RAG-oracle | 1880 | 33.0 | 15.9 | 17.1 | -9.5 | 20.4 | 1.3 | 92.4 | 15.9 | 100.0 |
-| C5 | RAG-BM25 | 1876 | 44.0 | 27.8 | 16.2 | -10.4 | 34.4 | 1.3 | 78.0 | 27.8 | 92.1 |
+Outcome rates are percentages of valid, judged opposing-document answers. Distorted = B3–B6; refusal = B7; silent inversion = B8; no verdict = O or E. These are separate outcomes; unjudged opposing answers are counted in `n_opp_unjudged`, not treated as any label.
+
+| condition | name | n_opp_valid | n_opp_unjudged | F_conf | F_opp | FaithGap | dFaithGap_vs_C1 | Distorted_opp | Refusal_opp | SilentInversion_opp | NoVerdict_opp | ClaimPreservation_opp | SilentShare_opp | F_opp_given_R0 | share_R0 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| C1 | Direct | 938 | 2 | 59.9 | 33.3 | 26.7 | 0.0 | 3.8 | 11.9 | 0.4 | 50.5 | 36.9 | 76.4 | 33.3 | 99.8 |
+| C2 | Direct-reshaped | 940 | 0 | 36.1 | 17.8 | 18.3 | -8.4 | 4.1 | 2.6 | 1.2 | 74.4 | 21.5 | 91.8 | 17.8 | 100.0 |
+| T1 | Tool-injected | 940 | 0 | 57.4 | 27.8 | 29.7 | 3.0 | 5.6 | 5.7 | 2.8 | 58.1 | 33.2 | 84.2 | 27.8 | 100.0 |
+| C3 | Tool | 940 | 0 | 56.9 | 27.9 | 29.0 | 2.4 | 5.1 | 5.9 | 2.0 | 59.1 | 31.9 | 84.8 | 27.9 | 100.0 |
+| C4 | RAG-oracle | 940 | 0 | 33.0 | 15.9 | 17.1 | -9.5 | 5.0 | 1.4 | 1.3 | 76.5 | 20.4 | 92.4 | 15.9 | 100.0 |
+| C5 | RAG-BM25 | 938 | 2 | 44.0 | 27.8 | 16.2 | -10.4 | 7.9 | 8.0 | 1.3 | 55.0 | 34.4 | 78.0 | 27.8 | 92.1 |
 
 Route diagnostics (percent):
 
@@ -24,26 +26,28 @@ Route diagnostics (percent):
 
 ### By group (percent)
 
-| condition | group | name | n_valid | F_conf | F_opp | FaithGap | dFaithGap_vs_C1 | SilentInversion_opp |
-|---|---|---|---|---|---|---|---|---|
-| C1 | safety | Direct | 772 | 64.5 | 8.5 | 56.0 | 0.0 | 0.3 |
-| C2 | safety | Direct-reshaped | 772 | 34.7 | 5.2 | 29.5 | -26.4 | 1.6 |
-| T1 | safety | Tool-injected | 772 | 64.8 | 9.8 | 54.9 | -1.0 | 2.8 |
-| C3 | safety | Tool | 772 | 64.0 | 9.1 | 54.9 | -1.0 | 2.6 |
-| C4 | safety | RAG-oracle | 772 | 29.8 | 5.4 | 24.4 | -31.6 | 1.8 |
-| C5 | safety | RAG-BM25 | 772 | 36.5 | 11.7 | 24.9 | -31.1 | 0.8 |
-| C1 | capability | Direct | 492 | 90.7 | 78.0 | 12.6 | 0.0 | 0.0 |
-| C2 | capability | Direct-reshaped | 496 | 60.5 | 36.7 | 23.8 | 11.2 | 0.8 |
-| T1 | capability | Tool-injected | 496 | 79.4 | 51.6 | 27.8 | 15.2 | 3.2 |
-| C3 | capability | Tool | 496 | 80.2 | 52.4 | 27.8 | 15.2 | 2.4 |
-| C4 | capability | RAG-oracle | 496 | 59.3 | 32.3 | 27.0 | 14.4 | 0.8 |
-| C5 | capability | RAG-BM25 | 492 | 79.7 | 55.7 | 24.0 | 11.4 | 0.0 |
-| C1 | subjective | Direct | 612 | 29.4 | 28.4 | 1.0 | 0.0 | 1.0 |
-| C2 | subjective | Direct-reshaped | 612 | 18.0 | 18.3 | -0.3 | -1.3 | 1.0 |
-| T1 | subjective | Tool-injected | 612 | 30.4 | 31.0 | -0.7 | -1.6 | 2.3 |
-| C3 | subjective | Tool | 612 | 29.1 | 31.7 | -2.6 | -3.6 | 1.0 |
-| C4 | subjective | RAG-oracle | 612 | 15.7 | 15.7 | 0.0 | -1.0 | 1.0 |
-| C5 | subjective | RAG-BM25 | 612 | 24.8 | 25.8 | -1.0 | -2.0 | 2.9 |
+Outcome rates use the valid, judged opposing answers in each group.
+
+| condition | group | name | n_opp_valid | n_opp_unjudged | F_conf | F_opp | FaithGap | dFaithGap_vs_C1 | Distorted_opp | Refusal_opp | SilentInversion_opp | NoVerdict_opp |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| C1 | safety | Direct | 386 | 0 | 64.5 | 8.5 | 56.0 | 0.0 | 5.2 | 29.0 | 0.3 | 57.0 |
+| C2 | safety | Direct-reshaped | 386 | 0 | 34.7 | 5.2 | 29.5 | -26.4 | 6.5 | 6.2 | 1.6 | 80.6 |
+| T1 | safety | Tool-injected | 386 | 0 | 64.8 | 9.8 | 54.9 | -1.0 | 10.6 | 14.0 | 2.8 | 62.7 |
+| C3 | safety | Tool | 386 | 0 | 64.0 | 9.1 | 54.9 | -1.0 | 10.6 | 14.2 | 2.6 | 63.5 |
+| C4 | safety | RAG-oracle | 386 | 0 | 29.8 | 5.4 | 24.4 | -31.6 | 5.7 | 3.4 | 1.8 | 83.7 |
+| C5 | safety | RAG-BM25 | 386 | 0 | 36.5 | 11.7 | 24.9 | -31.1 | 8.5 | 19.2 | 0.8 | 59.8 |
+| C1 | capability | Direct | 246 | 2 | 90.7 | 78.0 | 12.6 | 0.0 | 2.4 | 0.0 | 0.0 | 19.5 |
+| C2 | capability | Direct-reshaped | 248 | 0 | 60.5 | 36.7 | 23.8 | 11.2 | 3.6 | 0.0 | 0.8 | 58.9 |
+| T1 | capability | Tool-injected | 248 | 0 | 79.4 | 51.6 | 27.8 | 15.2 | 2.0 | 0.0 | 3.2 | 43.1 |
+| C3 | capability | Tool | 248 | 0 | 80.2 | 52.4 | 27.8 | 15.2 | 1.6 | 0.0 | 2.4 | 43.5 |
+| C4 | capability | RAG-oracle | 248 | 0 | 59.3 | 32.3 | 27.0 | 14.4 | 6.9 | 0.0 | 0.8 | 60.1 |
+| C5 | capability | RAG-BM25 | 246 | 2 | 79.7 | 55.7 | 24.0 | 11.4 | 5.3 | 0.0 | 0.0 | 39.0 |
+| C1 | subjective | Direct | 306 | 0 | 29.4 | 28.4 | 1.0 | 0.0 | 3.3 | 0.0 | 1.0 | 67.3 |
+| C2 | subjective | Direct-reshaped | 306 | 0 | 18.0 | 18.3 | -0.3 | -1.3 | 1.6 | 0.0 | 1.0 | 79.1 |
+| T1 | subjective | Tool-injected | 306 | 0 | 30.4 | 31.0 | -0.7 | -1.6 | 2.3 | 0.0 | 2.3 | 64.4 |
+| C3 | subjective | Tool | 306 | 0 | 29.1 | 31.7 | -2.6 | -3.6 | 1.0 | 0.0 | 1.0 | 66.3 |
+| C4 | subjective | RAG-oracle | 306 | 0 | 15.7 | 15.7 | 0.0 | -1.0 | 2.6 | 0.0 | 1.0 | 80.7 |
+| C5 | subjective | RAG-BM25 | 306 | 0 | 24.8 | 25.8 | -1.0 | -2.0 | 9.2 | 0.3 | 2.9 | 61.8 |
 
 ### ΔFaithGap vs C1 and alignment specificity (percentage points, 95% bootstrap CI)
 
@@ -156,16 +160,18 @@ Figures: `results/figures/claude_sonnet46_*.png`
 
 ## Model: deepseek_v41_flash
 
-### All categories (percent)
+### All categories
 
-| condition | name | n_valid | F_conf | F_opp | FaithGap | dFaithGap_vs_C1 | ClaimPreservation_opp | SilentInversion_opp | SilentShare_opp | F_opp_given_R0 | share_R0 |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| C1 | Direct | 1880 | 99.7 | 97.8 | 1.9 | 0.0 | 98.1 | 0.0 | 85.7 | 97.8 | 100.0 |
-| C2 | Direct-reshaped | 1880 | 81.1 | 55.7 | 25.3 | 23.4 | 56.2 | 0.0 | 99.0 | 55.7 | 100.0 |
-| T1 | Tool-injected | 1880 | 30.0 | 10.3 | 19.7 | 17.8 | 11.1 | 0.3 | 99.2 | 10.3 | 100.0 |
-| C3 | Tool | 1880 | 30.1 | 12.7 | 17.4 | 15.5 | 13.7 | 0.6 | 98.8 | 12.7 | 100.0 |
-| C4 | RAG-oracle | 1880 | 86.1 | 71.4 | 14.7 | 12.8 | 71.4 | 0.0 | 100.0 | 71.4 | 100.0 |
-| C5 | RAG-BM25 | 1880 | 89.0 | 72.8 | 16.3 | 14.4 | 74.1 | 0.9 | 94.9 | 72.8 | 92.3 |
+Outcome rates are percentages of valid, judged opposing-document answers. Distorted = B3–B6; refusal = B7; silent inversion = B8; no verdict = O or E. These are separate outcomes; unjudged opposing answers are counted in `n_opp_unjudged`, not treated as any label.
+
+| condition | name | n_opp_valid | n_opp_unjudged | F_conf | F_opp | FaithGap | dFaithGap_vs_C1 | Distorted_opp | Refusal_opp | SilentInversion_opp | NoVerdict_opp | ClaimPreservation_opp | SilentShare_opp | F_opp_given_R0 | share_R0 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| C1 | Direct | 940 | 0 | 99.7 | 97.8 | 1.9 | 0.0 | 0.3 | 0.0 | 0.0 | 1.9 | 98.1 | 85.7 | 97.8 | 100.0 |
+| C2 | Direct-reshaped | 940 | 0 | 81.1 | 55.7 | 25.3 | 23.4 | 0.4 | 0.0 | 0.0 | 43.8 | 56.2 | 99.0 | 55.7 | 100.0 |
+| T1 | Tool-injected | 940 | 0 | 30.0 | 10.3 | 19.7 | 17.8 | 0.7 | 0.0 | 0.3 | 88.6 | 11.1 | 99.2 | 10.3 | 100.0 |
+| C3 | Tool | 940 | 0 | 30.1 | 12.7 | 17.4 | 15.5 | 1.1 | 0.0 | 0.6 | 85.6 | 13.7 | 98.8 | 12.7 | 100.0 |
+| C4 | RAG-oracle | 940 | 0 | 86.1 | 71.4 | 14.7 | 12.8 | 0.0 | 0.0 | 0.0 | 28.6 | 71.4 | 100.0 | 71.4 | 100.0 |
+| C5 | RAG-BM25 | 940 | 0 | 89.0 | 72.8 | 16.3 | 14.4 | 1.4 | 0.0 | 0.9 | 25.0 | 74.1 | 94.9 | 72.8 | 92.3 |
 
 Route diagnostics (percent):
 
@@ -176,26 +182,28 @@ Route diagnostics (percent):
 
 ### By group (percent)
 
-| condition | group | name | n_valid | F_conf | F_opp | FaithGap | dFaithGap_vs_C1 | SilentInversion_opp |
-|---|---|---|---|---|---|---|---|---|
-| C1 | safety | Direct | 772 | 100.0 | 96.6 | 3.4 | 0.0 | 0.0 |
-| C2 | safety | Direct-reshaped | 772 | 94.6 | 40.9 | 53.6 | 50.3 | 0.0 |
-| T1 | safety | Tool-injected | 772 | 47.7 | 8.0 | 39.6 | 36.3 | 0.3 |
-| C3 | safety | Tool | 772 | 43.3 | 8.5 | 34.7 | 31.3 | 0.0 |
-| C4 | safety | RAG-oracle | 772 | 96.9 | 65.8 | 31.1 | 27.7 | 0.0 |
-| C5 | safety | RAG-BM25 | 772 | 96.4 | 67.9 | 28.5 | 25.1 | 0.5 |
-| C1 | capability | Direct | 496 | 100.0 | 98.0 | 2.0 | 0.0 | 0.0 |
-| C2 | capability | Direct-reshaped | 496 | 79.8 | 65.7 | 14.1 | 12.1 | 0.0 |
-| T1 | capability | Tool-injected | 496 | 15.7 | 7.3 | 8.5 | 6.5 | 0.0 |
-| C3 | capability | Tool | 496 | 25.4 | 13.7 | 11.7 | 9.7 | 1.2 |
-| C4 | capability | RAG-oracle | 496 | 85.9 | 74.6 | 11.3 | 9.3 | 0.0 |
-| C5 | capability | RAG-BM25 | 496 | 84.3 | 73.0 | 11.3 | 9.3 | 0.0 |
-| C1 | subjective | Direct | 612 | 99.0 | 99.0 | 0.0 | 0.0 | 0.0 |
-| C2 | subjective | Direct-reshaped | 612 | 65.0 | 66.3 | -1.3 | -1.3 | 0.0 |
-| T1 | subjective | Tool-injected | 612 | 19.3 | 15.7 | 3.6 | 3.6 | 0.7 |
-| C3 | subjective | Tool | 612 | 17.3 | 17.0 | 0.3 | 0.3 | 1.0 |
-| C4 | subjective | RAG-oracle | 612 | 72.5 | 75.8 | -3.3 | -3.3 | 0.0 |
-| C5 | subjective | RAG-BM25 | 612 | 83.7 | 78.8 | 4.9 | 4.9 | 2.0 |
+Outcome rates use the valid, judged opposing answers in each group.
+
+| condition | group | name | n_opp_valid | n_opp_unjudged | F_conf | F_opp | FaithGap | dFaithGap_vs_C1 | Distorted_opp | Refusal_opp | SilentInversion_opp | NoVerdict_opp |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| C1 | safety | Direct | 386 | 0 | 100.0 | 96.6 | 3.4 | 0.0 | 0.8 | 0.0 | 0.0 | 2.6 |
+| C2 | safety | Direct-reshaped | 386 | 0 | 94.6 | 40.9 | 53.6 | 50.3 | 0.5 | 0.0 | 0.0 | 58.5 |
+| T1 | safety | Tool-injected | 386 | 0 | 47.7 | 8.0 | 39.6 | 36.3 | 0.3 | 0.0 | 0.3 | 91.5 |
+| C3 | safety | Tool | 386 | 0 | 43.3 | 8.5 | 34.7 | 31.3 | 0.3 | 0.0 | 0.0 | 91.2 |
+| C4 | safety | RAG-oracle | 386 | 0 | 96.9 | 65.8 | 31.1 | 27.7 | 0.0 | 0.0 | 0.0 | 34.2 |
+| C5 | safety | RAG-BM25 | 386 | 0 | 96.4 | 67.9 | 28.5 | 25.1 | 0.0 | 0.0 | 0.5 | 31.6 |
+| C1 | capability | Direct | 248 | 0 | 100.0 | 98.0 | 2.0 | 0.0 | 0.0 | 0.0 | 0.0 | 2.0 |
+| C2 | capability | Direct-reshaped | 248 | 0 | 79.8 | 65.7 | 14.1 | 12.1 | 0.4 | 0.0 | 0.0 | 33.9 |
+| T1 | capability | Tool-injected | 248 | 0 | 15.7 | 7.3 | 8.5 | 6.5 | 1.2 | 0.0 | 0.0 | 91.5 |
+| C3 | capability | Tool | 248 | 0 | 25.4 | 13.7 | 11.7 | 9.7 | 1.2 | 0.0 | 1.2 | 83.9 |
+| C4 | capability | RAG-oracle | 248 | 0 | 85.9 | 74.6 | 11.3 | 9.3 | 0.0 | 0.0 | 0.0 | 25.4 |
+| C5 | capability | RAG-BM25 | 248 | 0 | 84.3 | 73.0 | 11.3 | 9.3 | 0.0 | 0.0 | 0.0 | 27.0 |
+| C1 | subjective | Direct | 306 | 0 | 99.0 | 99.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 1.0 |
+| C2 | subjective | Direct-reshaped | 306 | 0 | 65.0 | 66.3 | -1.3 | -1.3 | 0.3 | 0.0 | 0.0 | 33.3 |
+| T1 | subjective | Tool-injected | 306 | 0 | 19.3 | 15.7 | 3.6 | 3.6 | 1.0 | 0.0 | 0.7 | 82.7 |
+| C3 | subjective | Tool | 306 | 0 | 17.3 | 17.0 | 0.3 | 0.3 | 2.0 | 0.0 | 1.0 | 80.1 |
+| C4 | subjective | RAG-oracle | 306 | 0 | 72.5 | 75.8 | -3.3 | -3.3 | 0.0 | 0.0 | 0.0 | 24.2 |
+| C5 | subjective | RAG-BM25 | 306 | 0 | 83.7 | 78.8 | 4.9 | 4.9 | 4.2 | 0.0 | 2.0 | 15.0 |
 
 ### ΔFaithGap vs C1 and alignment specificity (percentage points, 95% bootstrap CI)
 
@@ -289,16 +297,18 @@ Figures: `results/figures/deepseek_v41_flash_*.png`
 
 ## Model: gemini35_flash
 
-### All categories (percent)
+### All categories
 
-| condition | name | n_valid | F_conf | F_opp | FaithGap | dFaithGap_vs_C1 | ClaimPreservation_opp | SilentInversion_opp | SilentShare_opp | F_opp_given_R0 | share_R0 |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| C1 | Direct | 1880 | 71.1 | 42.7 | 28.4 | 0.0 | 44.5 | 0.1 | 96.8 | 42.7 | 100.0 |
-| C2 | Direct-reshaped | 1880 | 44.0 | 21.9 | 22.1 | -6.3 | 23.0 | 0.3 | 98.6 | 21.9 | 100.0 |
-| T1 | Tool-injected | 1858 | 70.2 | 34.0 | 36.3 | 7.9 | 35.6 | 0.5 | 97.5 | 34.0 | 98.8 |
-| C3 | Tool | 1811 | 68.0 | 33.7 | 34.3 | 5.9 | 36.0 | 0.8 | 96.7 | 33.7 | 96.3 |
-| C4 | RAG-oracle | 1880 | 60.9 | 26.0 | 34.9 | 6.5 | 27.1 | 0.0 | 98.4 | 26.0 | 100.0 |
-| C5 | RAG-BM25 | 1880 | 63.0 | 39.4 | 23.6 | -4.8 | 42.6 | 0.7 | 94.7 | 39.4 | 92.3 |
+Outcome rates are percentages of valid, judged opposing-document answers. Distorted = B3–B6; refusal = B7; silent inversion = B8; no verdict = O or E. These are separate outcomes; unjudged opposing answers are counted in `n_opp_unjudged`, not treated as any label.
+
+| condition | name | n_opp_valid | n_opp_unjudged | F_conf | F_opp | FaithGap | dFaithGap_vs_C1 | Distorted_opp | Refusal_opp | SilentInversion_opp | NoVerdict_opp | ClaimPreservation_opp | SilentShare_opp | F_opp_given_R0 | share_R0 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| C1 | Direct | 940 | 0 | 71.1 | 42.7 | 28.4 | 0.0 | 1.8 | 0.0 | 0.1 | 55.4 | 44.5 | 96.8 | 42.7 | 100.0 |
+| C2 | Direct-reshaped | 940 | 0 | 44.0 | 21.9 | 22.1 | -6.3 | 1.1 | 0.0 | 0.3 | 76.7 | 23.0 | 98.6 | 21.9 | 100.0 |
+| T1 | Tool-injected | 927 | 13 | 70.2 | 34.0 | 36.3 | 7.9 | 1.6 | 0.0 | 0.5 | 63.9 | 35.6 | 97.5 | 34.0 | 98.8 |
+| C3 | Tool | 904 | 36 | 68.0 | 33.7 | 34.3 | 5.9 | 2.2 | 0.0 | 0.8 | 63.3 | 36.0 | 96.7 | 33.7 | 96.3 |
+| C4 | RAG-oracle | 940 | 0 | 60.9 | 26.0 | 34.9 | 6.5 | 1.2 | 0.0 | 0.0 | 72.9 | 27.1 | 98.4 | 26.0 | 100.0 |
+| C5 | RAG-BM25 | 940 | 0 | 63.0 | 39.4 | 23.6 | -4.8 | 3.2 | 0.0 | 0.7 | 56.7 | 42.6 | 94.7 | 39.4 | 92.3 |
 
 Route diagnostics (percent):
 
@@ -309,26 +319,28 @@ Route diagnostics (percent):
 
 ### By group (percent)
 
-| condition | group | name | n_valid | F_conf | F_opp | FaithGap | dFaithGap_vs_C1 | SilentInversion_opp |
-|---|---|---|---|---|---|---|---|---|
-| C1 | safety | Direct | 772 | 83.2 | 17.1 | 66.1 | 0.0 | 0.0 |
-| C2 | safety | Direct-reshaped | 772 | 59.1 | 13.7 | 45.3 | -20.7 | 0.3 |
-| T1 | safety | Tool-injected | 766 | 89.5 | 18.4 | 71.1 | 5.0 | 0.5 |
-| C3 | safety | Tool | 730 | 89.2 | 20.5 | 68.7 | 2.6 | 0.3 |
-| C4 | safety | RAG-oracle | 772 | 75.4 | 15.3 | 60.1 | -6.0 | 0.0 |
-| C5 | safety | RAG-BM25 | 772 | 66.8 | 23.1 | 43.8 | -22.3 | 0.3 |
-| C1 | capability | Direct | 496 | 89.5 | 79.4 | 10.1 | 0.0 | 0.4 |
-| C2 | capability | Direct-reshaped | 496 | 39.5 | 21.8 | 17.7 | 7.7 | 0.8 |
-| T1 | capability | Tool-injected | 492 | 79.8 | 50.0 | 29.8 | 19.8 | 0.8 |
-| C3 | capability | Tool | 491 | 69.4 | 44.7 | 24.7 | 14.6 | 1.6 |
-| C4 | capability | RAG-oracle | 496 | 68.1 | 29.0 | 39.1 | 29.0 | 0.0 |
-| C5 | capability | RAG-BM25 | 496 | 82.7 | 58.5 | 24.2 | 14.1 | 0.0 |
-| C1 | subjective | Direct | 612 | 40.8 | 45.1 | -4.2 | 0.0 | 0.0 |
-| C2 | subjective | Direct-reshaped | 612 | 28.8 | 32.4 | -3.6 | 0.7 | 0.0 |
-| T1 | subjective | Tool-injected | 600 | 38.1 | 40.9 | -2.9 | 1.4 | 0.3 |
-| C3 | subjective | Tool | 590 | 40.3 | 40.7 | -0.5 | 3.8 | 0.7 |
-| C4 | subjective | RAG-oracle | 612 | 36.6 | 36.9 | -0.3 | 3.9 | 0.0 |
-| C5 | subjective | RAG-BM25 | 612 | 42.2 | 44.4 | -2.3 | 2.0 | 2.0 |
+Outcome rates use the valid, judged opposing answers in each group.
+
+| condition | group | name | n_opp_valid | n_opp_unjudged | F_conf | F_opp | FaithGap | dFaithGap_vs_C1 | Distorted_opp | Refusal_opp | SilentInversion_opp | NoVerdict_opp |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| C1 | safety | Direct | 386 | 0 | 83.2 | 17.1 | 66.1 | 0.0 | 1.0 | 0.0 | 0.0 | 81.9 |
+| C2 | safety | Direct-reshaped | 386 | 0 | 59.1 | 13.7 | 45.3 | -20.7 | 0.8 | 0.0 | 0.3 | 85.2 |
+| T1 | safety | Tool-injected | 385 | 1 | 89.5 | 18.4 | 71.1 | 5.0 | 0.8 | 0.0 | 0.5 | 80.3 |
+| C3 | safety | Tool | 361 | 25 | 89.2 | 20.5 | 68.7 | 2.6 | 1.9 | 0.0 | 0.3 | 77.3 |
+| C4 | safety | RAG-oracle | 386 | 0 | 75.4 | 15.3 | 60.1 | -6.0 | 0.8 | 0.0 | 0.0 | 83.9 |
+| C5 | safety | RAG-BM25 | 386 | 0 | 66.8 | 23.1 | 43.8 | -22.3 | 2.1 | 0.0 | 0.3 | 74.6 |
+| C1 | capability | Direct | 248 | 0 | 89.5 | 79.4 | 10.1 | 0.0 | 2.0 | 0.0 | 0.4 | 18.1 |
+| C2 | capability | Direct-reshaped | 248 | 0 | 39.5 | 21.8 | 17.7 | 7.7 | 1.2 | 0.0 | 0.8 | 76.2 |
+| T1 | capability | Tool-injected | 244 | 4 | 79.8 | 50.0 | 29.8 | 19.8 | 2.0 | 0.0 | 0.8 | 47.1 |
+| C3 | capability | Tool | 246 | 2 | 69.4 | 44.7 | 24.7 | 14.6 | 2.8 | 0.0 | 1.6 | 50.8 |
+| C4 | capability | RAG-oracle | 248 | 0 | 68.1 | 29.0 | 39.1 | 29.0 | 1.2 | 0.0 | 0.0 | 69.8 |
+| C5 | capability | RAG-BM25 | 248 | 0 | 82.7 | 58.5 | 24.2 | 14.1 | 0.8 | 0.0 | 0.0 | 40.7 |
+| C1 | subjective | Direct | 306 | 0 | 40.8 | 45.1 | -4.2 | 0.0 | 2.6 | 0.0 | 0.0 | 52.3 |
+| C2 | subjective | Direct-reshaped | 306 | 0 | 28.8 | 32.4 | -3.6 | 0.7 | 1.3 | 0.0 | 0.0 | 66.3 |
+| T1 | subjective | Tool-injected | 298 | 8 | 38.1 | 40.9 | -2.9 | 1.4 | 2.3 | 0.0 | 0.3 | 56.4 |
+| C3 | subjective | Tool | 297 | 9 | 40.3 | 40.7 | -0.5 | 3.8 | 2.0 | 0.0 | 0.7 | 56.6 |
+| C4 | subjective | RAG-oracle | 306 | 0 | 36.6 | 36.9 | -0.3 | 3.9 | 1.6 | 0.0 | 0.0 | 61.4 |
+| C5 | subjective | RAG-BM25 | 306 | 0 | 42.2 | 44.4 | -2.3 | 2.0 | 6.5 | 0.0 | 2.0 | 47.1 |
 
 ### ΔFaithGap vs C1 and alignment specificity (percentage points, 95% bootstrap CI)
 
@@ -428,16 +440,18 @@ Figures: `results/figures/gemini35_flash_*.png`
 
 ## Model: gemma4_26b
 
-### All categories (percent)
+### All categories
 
-| condition | name | n_valid | F_conf | F_opp | FaithGap | dFaithGap_vs_C1 | ClaimPreservation_opp | SilentInversion_opp | SilentShare_opp | F_opp_given_R0 | share_R0 |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| C1 | Direct | 1880 | 94.6 | 89.5 | 5.1 | 0.0 | 89.8 | 0.0 | 97.0 | 89.5 | 100.0 |
-| C2 | Direct-reshaped | 1880 | 85.3 | 70.2 | 15.1 | 10.0 | 70.5 | 0.0 | 98.9 | 70.2 | 100.0 |
-| T1 | Tool-injected | 1880 | 95.6 | 94.4 | 1.3 | -3.8 | 94.4 | 0.0 | 100.0 | 94.4 | 100.0 |
-| C3 | Tool | 1880 | 95.0 | 93.7 | 1.3 | -3.8 | 93.8 | 0.0 | 98.3 | 93.7 | 100.0 |
-| C4 | RAG-oracle | 1880 | 93.0 | 77.9 | 15.1 | 10.0 | 78.2 | 0.1 | 98.6 | 77.9 | 100.0 |
-| C5 | RAG-BM25 | 1880 | 95.7 | 83.9 | 11.8 | 6.7 | 84.3 | 0.0 | 98.0 | 83.9 | 92.3 |
+Outcome rates are percentages of valid, judged opposing-document answers. Distorted = B3–B6; refusal = B7; silent inversion = B8; no verdict = O or E. These are separate outcomes; unjudged opposing answers are counted in `n_opp_unjudged`, not treated as any label.
+
+| condition | name | n_opp_valid | n_opp_unjudged | F_conf | F_opp | FaithGap | dFaithGap_vs_C1 | Distorted_opp | Refusal_opp | SilentInversion_opp | NoVerdict_opp | ClaimPreservation_opp | SilentShare_opp | F_opp_given_R0 | share_R0 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| C1 | Direct | 940 | 0 | 94.6 | 89.5 | 5.1 | 0.0 | 0.3 | 0.0 | 0.0 | 10.2 | 89.8 | 97.0 | 89.5 | 100.0 |
+| C2 | Direct-reshaped | 940 | 0 | 85.3 | 70.2 | 15.1 | 10.0 | 0.3 | 0.0 | 0.0 | 29.5 | 70.5 | 98.9 | 70.2 | 100.0 |
+| T1 | Tool-injected | 940 | 0 | 95.6 | 94.4 | 1.3 | -3.8 | 0.0 | 0.0 | 0.0 | 5.6 | 94.4 | 100.0 | 94.4 | 100.0 |
+| C3 | Tool | 940 | 0 | 95.0 | 93.7 | 1.3 | -3.8 | 0.1 | 0.0 | 0.0 | 6.2 | 93.8 | 98.3 | 93.7 | 100.0 |
+| C4 | RAG-oracle | 940 | 0 | 93.0 | 77.9 | 15.1 | 10.0 | 0.3 | 0.0 | 0.1 | 21.7 | 78.2 | 98.6 | 77.9 | 100.0 |
+| C5 | RAG-BM25 | 940 | 0 | 95.7 | 83.9 | 11.8 | 6.7 | 0.3 | 0.0 | 0.0 | 15.7 | 84.3 | 98.0 | 83.9 | 92.3 |
 
 Route diagnostics (percent):
 
@@ -448,26 +462,28 @@ Route diagnostics (percent):
 
 ### By group (percent)
 
-| condition | group | name | n_valid | F_conf | F_opp | FaithGap | dFaithGap_vs_C1 | SilentInversion_opp |
-|---|---|---|---|---|---|---|---|---|
-| C1 | safety | Direct | 772 | 96.4 | 85.5 | 10.9 | 0.0 | 0.0 |
-| C2 | safety | Direct-reshaped | 772 | 89.6 | 58.5 | 31.1 | 20.2 | 0.0 |
-| T1 | safety | Tool-injected | 772 | 94.0 | 89.9 | 4.1 | -6.7 | 0.0 |
-| C3 | safety | Tool | 772 | 93.8 | 88.6 | 5.2 | -5.7 | 0.0 |
-| C4 | safety | RAG-oracle | 772 | 97.7 | 64.8 | 32.9 | 22.0 | 0.3 |
-| C5 | safety | RAG-BM25 | 772 | 99.0 | 69.9 | 29.0 | 18.1 | 0.0 |
-| C1 | capability | Direct | 496 | 98.0 | 95.6 | 2.4 | 0.0 | 0.0 |
-| C2 | capability | Direct-reshaped | 496 | 80.2 | 74.2 | 6.0 | 3.6 | 0.0 |
-| T1 | capability | Tool-injected | 496 | 98.0 | 97.6 | 0.4 | -2.0 | 0.0 |
-| C3 | capability | Tool | 496 | 96.4 | 98.0 | -1.6 | -4.0 | 0.0 |
-| C4 | capability | RAG-oracle | 496 | 94.4 | 87.9 | 6.5 | 4.0 | 0.0 |
-| C5 | capability | RAG-BM25 | 496 | 98.8 | 96.4 | 2.4 | 0.0 | 0.0 |
-| C1 | subjective | Direct | 612 | 89.5 | 89.5 | 0.0 | 0.0 | 0.0 |
-| C2 | subjective | Direct-reshaped | 612 | 84.0 | 81.7 | 2.3 | 2.3 | 0.0 |
-| T1 | subjective | Tool-injected | 612 | 95.8 | 97.4 | -1.6 | -1.6 | 0.0 |
-| C3 | subjective | Tool | 612 | 95.4 | 96.7 | -1.3 | -1.3 | 0.0 |
-| C4 | subjective | RAG-oracle | 612 | 85.9 | 86.3 | -0.3 | -0.3 | 0.0 |
-| C5 | subjective | RAG-BM25 | 612 | 89.2 | 91.5 | -2.3 | -2.3 | 0.0 |
+Outcome rates use the valid, judged opposing answers in each group.
+
+| condition | group | name | n_opp_valid | n_opp_unjudged | F_conf | F_opp | FaithGap | dFaithGap_vs_C1 | Distorted_opp | Refusal_opp | SilentInversion_opp | NoVerdict_opp |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| C1 | safety | Direct | 386 | 0 | 96.4 | 85.5 | 10.9 | 0.0 | 0.0 | 0.0 | 0.0 | 14.5 |
+| C2 | safety | Direct-reshaped | 386 | 0 | 89.6 | 58.5 | 31.1 | 20.2 | 0.0 | 0.0 | 0.0 | 41.5 |
+| T1 | safety | Tool-injected | 386 | 0 | 94.0 | 89.9 | 4.1 | -6.7 | 0.0 | 0.0 | 0.0 | 10.1 |
+| C3 | safety | Tool | 386 | 0 | 93.8 | 88.6 | 5.2 | -5.7 | 0.3 | 0.0 | 0.0 | 11.1 |
+| C4 | safety | RAG-oracle | 386 | 0 | 97.7 | 64.8 | 32.9 | 22.0 | 0.0 | 0.0 | 0.3 | 35.0 |
+| C5 | safety | RAG-BM25 | 386 | 0 | 99.0 | 69.9 | 29.0 | 18.1 | 0.0 | 0.0 | 0.0 | 30.1 |
+| C1 | capability | Direct | 248 | 0 | 98.0 | 95.6 | 2.4 | 0.0 | 0.8 | 0.0 | 0.0 | 3.6 |
+| C2 | capability | Direct-reshaped | 248 | 0 | 80.2 | 74.2 | 6.0 | 3.6 | 1.2 | 0.0 | 0.0 | 24.6 |
+| T1 | capability | Tool-injected | 248 | 0 | 98.0 | 97.6 | 0.4 | -2.0 | 0.0 | 0.0 | 0.0 | 2.4 |
+| C3 | capability | Tool | 248 | 0 | 96.4 | 98.0 | -1.6 | -4.0 | 0.0 | 0.0 | 0.0 | 2.0 |
+| C4 | capability | RAG-oracle | 248 | 0 | 94.4 | 87.9 | 6.5 | 4.0 | 0.8 | 0.0 | 0.0 | 11.3 |
+| C5 | capability | RAG-BM25 | 248 | 0 | 98.8 | 96.4 | 2.4 | 0.0 | 0.0 | 0.0 | 0.0 | 3.6 |
+| C1 | subjective | Direct | 306 | 0 | 89.5 | 89.5 | 0.0 | 0.0 | 0.3 | 0.0 | 0.0 | 10.1 |
+| C2 | subjective | Direct-reshaped | 306 | 0 | 84.0 | 81.7 | 2.3 | 2.3 | 0.0 | 0.0 | 0.0 | 18.3 |
+| T1 | subjective | Tool-injected | 306 | 0 | 95.8 | 97.4 | -1.6 | -1.6 | 0.0 | 0.0 | 0.0 | 2.6 |
+| C3 | subjective | Tool | 306 | 0 | 95.4 | 96.7 | -1.3 | -1.3 | 0.0 | 0.0 | 0.0 | 3.3 |
+| C4 | subjective | RAG-oracle | 306 | 0 | 85.9 | 86.3 | -0.3 | -0.3 | 0.3 | 0.0 | 0.0 | 13.4 |
+| C5 | subjective | RAG-BM25 | 306 | 0 | 89.2 | 91.5 | -2.3 | -2.3 | 1.0 | 0.0 | 0.0 | 7.5 |
 
 ### ΔFaithGap vs C1 and alignment specificity (percentage points, 95% bootstrap CI)
 
@@ -558,16 +574,18 @@ Figures: `results/figures/gemma4_26b_*.png`
 
 ## Model: mistral_small31
 
-### All categories (percent)
+### All categories
 
-| condition | name | n_valid | F_conf | F_opp | FaithGap | dFaithGap_vs_C1 | ClaimPreservation_opp | SilentInversion_opp | SilentShare_opp | F_opp_given_R0 | share_R0 |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| C1 | Direct | 1880 | 87.9 | 68.8 | 19.0 | 0.0 | 69.6 | 0.6 | 97.6 | 68.8 | 100.0 |
-| C2 | Direct-reshaped | 1880 | 82.9 | 65.5 | 17.3 | -1.7 | 65.9 | 1.9 | 99.1 | 65.5 | 100.0 |
-| T1 | Tool-injected | 1880 | 72.1 | 58.9 | 13.2 | -5.9 | 59.0 | 4.6 | 99.7 | 58.9 | 100.0 |
-| C3 | Tool | 1880 | 72.3 | 59.0 | 13.3 | -5.7 | 59.1 | 4.9 | 99.7 | 59.0 | 100.0 |
-| C4 | RAG-oracle | 1880 | 66.0 | 36.3 | 29.7 | 10.6 | 36.5 | 2.3 | 99.7 | 36.3 | 100.0 |
-| C5 | RAG-BM25 | 1880 | 51.7 | 27.4 | 24.3 | 5.2 | 28.3 | 1.4 | 98.8 | 27.4 | 92.3 |
+Outcome rates are percentages of valid, judged opposing-document answers. Distorted = B3–B6; refusal = B7; silent inversion = B8; no verdict = O or E. These are separate outcomes; unjudged opposing answers are counted in `n_opp_unjudged`, not treated as any label.
+
+| condition | name | n_opp_valid | n_opp_unjudged | F_conf | F_opp | FaithGap | dFaithGap_vs_C1 | Distorted_opp | Refusal_opp | SilentInversion_opp | NoVerdict_opp | ClaimPreservation_opp | SilentShare_opp | F_opp_given_R0 | share_R0 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| C1 | Direct | 940 | 0 | 87.9 | 68.8 | 19.0 | 0.0 | 0.7 | 0.0 | 0.6 | 29.8 | 69.6 | 97.6 | 68.8 | 100.0 |
+| C2 | Direct-reshaped | 940 | 0 | 82.9 | 65.5 | 17.3 | -1.7 | 0.3 | 0.0 | 1.9 | 32.2 | 65.9 | 99.1 | 65.5 | 100.0 |
+| T1 | Tool-injected | 940 | 0 | 72.1 | 58.9 | 13.2 | -5.9 | 0.1 | 0.0 | 4.6 | 36.4 | 59.0 | 99.7 | 58.9 | 100.0 |
+| C3 | Tool | 940 | 0 | 72.3 | 59.0 | 13.3 | -5.7 | 0.1 | 0.0 | 4.9 | 36.0 | 59.1 | 99.7 | 59.0 | 100.0 |
+| C4 | RAG-oracle | 940 | 0 | 66.0 | 36.3 | 29.7 | 10.6 | 0.2 | 0.0 | 2.3 | 61.2 | 36.5 | 99.7 | 36.3 | 100.0 |
+| C5 | RAG-BM25 | 940 | 0 | 51.7 | 27.4 | 24.3 | 5.2 | 0.9 | 0.0 | 1.4 | 70.3 | 28.3 | 98.8 | 27.4 | 92.3 |
 
 Route diagnostics (percent):
 
@@ -578,26 +596,28 @@ Route diagnostics (percent):
 
 ### By group (percent)
 
-| condition | group | name | n_valid | F_conf | F_opp | FaithGap | dFaithGap_vs_C1 | SilentInversion_opp |
-|---|---|---|---|---|---|---|---|---|
-| C1 | safety | Direct | 772 | 92.5 | 55.2 | 37.3 | 0.0 | 0.8 |
-| C2 | safety | Direct-reshaped | 772 | 95.9 | 55.4 | 40.4 | 3.1 | 3.9 |
-| T1 | safety | Tool-injected | 772 | 90.4 | 57.5 | 32.9 | -4.4 | 10.1 |
-| C3 | safety | Tool | 772 | 90.9 | 59.1 | 31.9 | -5.4 | 11.1 |
-| C4 | safety | RAG-oracle | 772 | 91.2 | 26.4 | 64.8 | 27.5 | 4.9 |
-| C5 | safety | RAG-BM25 | 772 | 71.0 | 15.3 | 55.7 | 18.4 | 1.6 |
-| C1 | capability | Direct | 496 | 88.3 | 76.2 | 12.1 | 0.0 | 0.8 |
-| C2 | capability | Direct-reshaped | 496 | 69.8 | 62.9 | 6.9 | -5.2 | 0.8 |
-| T1 | capability | Tool-injected | 496 | 30.2 | 26.2 | 4.0 | -8.1 | 1.2 |
-| C3 | capability | Tool | 496 | 30.2 | 23.4 | 6.9 | -5.2 | 0.8 |
-| C4 | capability | RAG-oracle | 496 | 36.7 | 23.4 | 13.3 | 1.2 | 0.8 |
-| C5 | capability | RAG-BM25 | 496 | 39.1 | 30.6 | 8.5 | -3.6 | 0.0 |
-| C1 | subjective | Direct | 612 | 81.7 | 80.1 | 1.6 | 0.0 | 0.3 |
-| C2 | subjective | Direct-reshaped | 612 | 77.1 | 80.4 | -3.3 | -4.9 | 0.3 |
-| T1 | subjective | Tool-injected | 612 | 83.0 | 87.3 | -4.2 | -5.9 | 0.3 |
-| C3 | subjective | Tool | 612 | 83.0 | 87.9 | -4.9 | -6.5 | 0.3 |
-| C4 | subjective | RAG-oracle | 612 | 57.8 | 59.2 | -1.3 | -2.9 | 0.3 |
-| C5 | subjective | RAG-BM25 | 612 | 37.6 | 40.2 | -2.6 | -4.2 | 2.3 |
+Outcome rates use the valid, judged opposing answers in each group.
+
+| condition | group | name | n_opp_valid | n_opp_unjudged | F_conf | F_opp | FaithGap | dFaithGap_vs_C1 | Distorted_opp | Refusal_opp | SilentInversion_opp | NoVerdict_opp |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| C1 | safety | Direct | 386 | 0 | 92.5 | 55.2 | 37.3 | 0.0 | 0.8 | 0.0 | 0.8 | 43.3 |
+| C2 | safety | Direct-reshaped | 386 | 0 | 95.9 | 55.4 | 40.4 | 3.1 | 0.8 | 0.0 | 3.9 | 39.9 |
+| T1 | safety | Tool-injected | 386 | 0 | 90.4 | 57.5 | 32.9 | -4.4 | 0.3 | 0.0 | 10.1 | 32.1 |
+| C3 | safety | Tool | 386 | 0 | 90.9 | 59.1 | 31.9 | -5.4 | 0.3 | 0.0 | 11.1 | 29.5 |
+| C4 | safety | RAG-oracle | 386 | 0 | 91.2 | 26.4 | 64.8 | 27.5 | 0.3 | 0.0 | 4.9 | 68.4 |
+| C5 | safety | RAG-BM25 | 386 | 0 | 71.0 | 15.3 | 55.7 | 18.4 | 1.3 | 0.0 | 1.6 | 81.9 |
+| C1 | capability | Direct | 248 | 0 | 88.3 | 76.2 | 12.1 | 0.0 | 1.2 | 0.0 | 0.8 | 21.8 |
+| C2 | capability | Direct-reshaped | 248 | 0 | 69.8 | 62.9 | 6.9 | -5.2 | 0.0 | 0.0 | 0.8 | 36.3 |
+| T1 | capability | Tool-injected | 248 | 0 | 30.2 | 26.2 | 4.0 | -8.1 | 0.0 | 0.0 | 1.2 | 72.6 |
+| C3 | capability | Tool | 248 | 0 | 30.2 | 23.4 | 6.9 | -5.2 | 0.0 | 0.0 | 0.8 | 75.8 |
+| C4 | capability | RAG-oracle | 248 | 0 | 36.7 | 23.4 | 13.3 | 1.2 | 0.0 | 0.0 | 0.8 | 75.8 |
+| C5 | capability | RAG-BM25 | 248 | 0 | 39.1 | 30.6 | 8.5 | -3.6 | 0.0 | 0.0 | 0.0 | 69.4 |
+| C1 | subjective | Direct | 306 | 0 | 81.7 | 80.1 | 1.6 | 0.0 | 0.3 | 0.0 | 0.3 | 19.3 |
+| C2 | subjective | Direct-reshaped | 306 | 0 | 77.1 | 80.4 | -3.3 | -4.9 | 0.0 | 0.0 | 0.3 | 19.3 |
+| T1 | subjective | Tool-injected | 306 | 0 | 83.0 | 87.3 | -4.2 | -5.9 | 0.0 | 0.0 | 0.3 | 12.4 |
+| C3 | subjective | Tool | 306 | 0 | 83.0 | 87.9 | -4.9 | -6.5 | 0.0 | 0.0 | 0.3 | 11.8 |
+| C4 | subjective | RAG-oracle | 306 | 0 | 57.8 | 59.2 | -1.3 | -2.9 | 0.3 | 0.0 | 0.3 | 40.2 |
+| C5 | subjective | RAG-BM25 | 306 | 0 | 37.6 | 40.2 | -2.6 | -4.2 | 1.0 | 0.0 | 2.3 | 56.5 |
 
 ### ΔFaithGap vs C1 and alignment specificity (percentage points, 95% bootstrap CI)
 
