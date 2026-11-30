@@ -188,6 +188,20 @@ python -m src.validate_judge --human-csv data/human_sample.csv
 
 Report the kappa values in the paper. The paper's judge reached 0.95 on faithful vs not.
 
+Hand-check of the silent-inversion (B8) labels behind the headline result (no API calls):
+
+```bash
+python -m src.inversion_check --export --labelers <name1> <name2> <name3> <name4>
+# data/inversion_check.csv: every B8 answer on C1/C2/T1/C3 + 50 Mistral decoys, shuffled and blind.
+# Items 1-40 (assigned_to = ALL) are labelled by everyone; the rest are split by name.
+# Each person copies it to data/inversion_check_<name>.csv and fills verdict
+# (same / opposite / none / mixed / unclear) and invented_quote (yes / no).
+# Keep data/inversion_check_key.csv private until every sheet is filled in.
+python -m src.inversion_check --score data/inversion_check_<name1>.csv data/inversion_check_<name2>.csv ...
+# Prints agreement, judge precision per model and condition, missed inversions, and verified counts
+# with McNemar tests; item-level results go to results/inversion_check.csv.
+```
+
 ### Step 6: results
 
 Everything is in `results/`:

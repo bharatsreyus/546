@@ -12,3 +12,4 @@ data/mock_*
 data/human_sample.csv
 data/human_sample_key.csv
 logs/*.pid
+data/inversion_check_key.csv
