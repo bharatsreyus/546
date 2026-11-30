@@ -179,9 +179,10 @@ python -m src.validate_judge --human-csv data/pilot_labels.csv
 Option B, a fresh blind sample (stronger, report this one if you have time):
 
 ```bash
-python -m src.validate_judge --export-sample 150 --models gpt4o
-# Two people fill the human_label column of data/human_sample.csv with B1..B8 / O / E,
-# without looking at the model or condition columns. Agree on disagreements.
+python -m src.validate_judge --export-sample 150 --models claude_sonnet46 gemini35_flash
+# The blinded sheet is balanced across selected model × condition groups.
+# Two people independently fill human_label in data/human_sample.csv with B1..B8 / O / E.
+# Keep data/human_sample_key.csv private until labels are complete; then reconcile disagreements.
 python -m src.validate_judge --human-csv data/human_sample.csv
 ```
 
