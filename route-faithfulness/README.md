@@ -192,6 +192,7 @@ Report the kappa values in the paper. The paper's judge reached 0.95 on faithful
 
 Everything is in `results/`:
 - `summary.md`: every table, ready to copy into the report
+- Each condition now reports opposing-document outcomes separately: faithful (B1–B2), distorted (B3–B6), refusal (B7), silent inversion (B8), and no verdict (O/E). These rates use valid judged answers; unjudged rows are counted separately.
 - `figures/<model>_faithful_by_condition.png`: faithful rate on opposing docs, by condition and group
 - `figures/<model>_labels_by_condition.png`: label mix per condition
 - `figures/<model>_dfaithgap.png`: ΔFaithGap with 95% CIs
